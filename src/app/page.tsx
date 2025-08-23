@@ -4,31 +4,22 @@ import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { Loader2, Lightbulb, GraduationCap, Wrench } from "lucide-react";
-
+import { Loader2, Lightbulb, GraduationCap, Wrench, Sparkles } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
-  FormMessage,
 } from "@/components/ui/form";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import type { CareerProfileOutput } from "@/ai/flows/career-analyzer";
 import { getCareerAnalysis } from "@/app/actions";
 import { CareerResults } from "@/components/career-results";
-import { CompassIcon } from "@/components/icons";
+import { Sidebar } from "@/components/sidebar";
 
 const formSchema = z.object({
   skills: z.string().min(10, {
@@ -76,134 +67,148 @@ export default function Home() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center p-4 sm:p-8 md:p-12">
-      <div className="w-full max-w-4xl">
-        <header className="flex flex-col items-center text-center mb-12">
-          <CompassIcon className="w-16 h-16 text-primary mb-4" />
-          <h1 className="text-4xl sm:text-5xl font-bold tracking-tight">
-            CareerCompass
-          </h1>
-          <p className="mt-4 text-lg text-muted-foreground">
-            Discover your future. Let our AI guide you to the perfect career or
-            educational path.
-          </p>
-        </header>
-
-        <Card className="w-full">
-          <CardHeader>
-            <CardTitle className="text-2xl">Tell us about yourself</CardTitle>
-            <CardDescription>
-              The more detail you provide, the more accurate your
-              recommendations will be.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Form {...form}>
-              <form
-                onSubmit={form.handleSubmit(onSubmit)}
-                className="space-y-8"
+    <div className="flex min-h-screen w-full">
+      <Sidebar />
+      <main className="flex-1 h-screen overflow-y-auto p-4 sm:p-6 md:p-8 relative">
+        <div className="absolute top-0 right-0 bottom-0 left-0 bg-gradient-to-br from-primary/10 via-accent/10 to-secondary -z-10" />
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="w-full max-w-4xl mx-auto"
+        >
+          {!analysisResult && (
+            <AnimatePresence>
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                transition={{ duration: 0.3 }}
+                className="glass-card rounded-xl shadow-2xl shadow-primary/10"
               >
-                <FormField
-                  control={form.control}
-                  name="skills"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="flex items-center gap-2 text-lg">
-                        <Wrench className="w-5 h-5 text-primary" /> Skills
-                      </FormLabel>
-                      <FormControl>
-                        <Textarea
-                          placeholder="e.g., Python, Graphic Design, Public Speaking, Project Management..."
-                          className="min-h-[100px]"
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormDescription>
-                        List your technical and soft skills.
-                      </FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="interests"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="flex items-center gap-2 text-lg">
-                        <Lightbulb className="w-5 h-5 text-primary" /> Interests
-                      </FormLabel>
-                      <FormControl>
-                        <Textarea
-                          placeholder="e.g., video games, sustainable technology, creative writing, hiking..."
-                          className="min-h-[100px]"
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormDescription>
-                        What are you passionate about outside of work or school?
-                      </FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="education"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="flex items-center gap-2 text-lg">
-                        <GraduationCap className="w-5 h-5 text-primary" /> Education
-                      </FormLabel>
-                      <FormControl>
-                        <Textarea
-                          placeholder="e.g., B.S. in Computer Science, High School Diploma, Online certification in Digital Marketing..."
-                          className="min-h-[100px]"
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormDescription>
-                        Describe your highest level of education, major, and any
-                        relevant coursework.
-                      </FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <Button
-                  type="submit"
-                  disabled={isLoading}
-                  className="w-full sm:w-auto"
-                >
-                  {isLoading ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Analyzing...
-                    </>
-                  ) : (
-                    "Find My Career Path"
-                  )}
-                </Button>
-              </form>
-            </Form>
-          </CardContent>
-        </Card>
+                <div className="p-6 sm:p-10">
+                  <Form {...form}>
+                    <form
+                      onSubmit={form.handleSubmit(onSubmit)}
+                      className="space-y-8"
+                    >
+                      <FormField
+                        control={form.control}
+                        name="skills"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="flex items-center gap-2 text-lg font-semibold">
+                              <Wrench className="w-5 h-5 text-primary" /> Your Skills
+                            </FormLabel>
+                            <FormControl>
+                              <Textarea
+                                placeholder="e.g., Python, Graphic Design, Public Speaking, Project Management..."
+                                className="min-h-[100px] bg-background/70"
+                                {...field}
+                              />
+                            </FormControl>
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="interests"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="flex items-center gap-2 text-lg font-semibold">
+                              <Lightbulb className="w-5 h-5 text-primary" /> Your Interests
+                            </FormLabel>
+                            <FormControl>
+                              <Textarea
+                                placeholder="e.g., video games, sustainable technology, creative writing, hiking..."
+                                className="min-h-[100px] bg-background/70"
+                                {...field}
+                              />
+                            </FormControl>
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="education"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="flex items-center gap-2 text-lg font-semibold">
+                              <GraduationCap className="w-5 h-5 text-primary" /> Your Education
+                            </FormLabel>
+                            <FormControl>
+                              <Textarea
+                                placeholder="e.g., B.S. in Computer Science, High School Diploma, Online certification in Digital Marketing..."
+                                className="min-h-[100px] bg-background/70"
+                                {...field}
+                              />
+                            </FormControl>
+                          </FormItem>
+                        )}
+                      />
+                      <div className="flex justify-end">
+                        <Button
+                          type="submit"
+                          disabled={isLoading}
+                          size="lg"
+                          className="w-full sm:w-auto"
+                        >
+                          {isLoading ? (
+                            <>
+                              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                              Analyzing...
+                            </>
+                          ) : (
+                            <>
+                              <Sparkles className="mr-2 h-4 w-4" />
+                              Find My Path
+                            </>
+                          )}
+                        </Button>
+                      </div>
+                    </form>
+                  </Form>
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          )}
 
-        {isLoading && (
-          <div className="mt-12 text-center">
-            <Loader2 className="mx-auto h-12 w-12 animate-spin text-primary" />
-            <p className="mt-4 text-muted-foreground">
-              Analyzing your profile. This may take a moment...
-            </p>
-          </div>
-        )}
+          <AnimatePresence>
+            {isLoading && (
+              <motion.div
+                initial={{ opacity: 0, y: 50 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -50 }}
+                transition={{ duration: 0.5 }}
+                className="mt-12 text-center"
+              >
+                <Loader2 className="mx-auto h-16 w-16 animate-spin text-primary" />
+                <p className="mt-6 text-lg font-medium text-muted-foreground">
+                  Charting your course...
+                </p>
+                <p className="text-muted-foreground">This may take a moment.</p>
+              </motion.div>
+            )}
 
-        {analysisResult && (
-          <section className="mt-12">
-            <CareerResults results={analysisResult} />
-          </section>
-        )}
-      </div>
-    </main>
+            {analysisResult && (
+              <motion.section
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.5, delay: 0.2 }}
+                className="mt-12"
+              >
+                <CareerResults
+                  results={analysisResult}
+                  onReset={() => {
+                    setAnalysisResult(null);
+                    form.reset();
+                  }}
+                />
+              </motion.section>
+            )}
+          </AnimatePresence>
+        </motion.div>
+      </main>
+    </div>
   );
 }
